@@ -1,3 +1,4 @@
+import Darwin
 import FamilyControls
 import Foundation
 
@@ -30,9 +31,28 @@ enum BlankSharedState {
     static let appGroupIdentifier = "group.com.blanknfc.app.ios"
     static let canonicalProtectionId = UUID(uuidString: "A1E43B14-22E6-4B55-8E89-5E2A3C100001")!
     static let canonicalProtectionName = "Distractions"
+    static let sharedProtectionStoreName = "BlankedManualProtection"
 
     static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroupIdentifier) ?? .standard
+    }
+
+    // Serialize writes to the shared shield and its deadline between the app and monitor.
+    static func withProtectionLock<Value>(defaults: UserDefaults, _ body: () -> Value) -> Value {
+        guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) else {
+            return body()
+        }
+        let path = group.appendingPathComponent("blanked-protection.lock").path
+        let descriptor = open(path, O_CREAT | O_RDWR, mode_t(S_IRUSR | S_IWUSR))
+        guard descriptor >= 0 else { return body() }
+        defer { close(descriptor) }
+        guard flock(descriptor, LOCK_EX) == 0 else { return body() }
+        defer {
+            defaults.synchronize()
+            flock(descriptor, LOCK_UN)
+        }
+        defaults.synchronize()
+        return body()
     }
 
     static var appInstallId: String {

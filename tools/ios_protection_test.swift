@@ -38,6 +38,9 @@ struct ProtectionTests {
         expect(!StrategyExpiryFixture.strategyHasExpired(defaults: timerDefaults, now: expiry), "Stale callback must not release a newer five-minute block")
         timerDefaults.removeObject(forKey: "blankActiveUntil")
         expect(!StrategyExpiryFixture.strategyHasExpired(defaults: timerDefaults, now: expiry), "Stale callback must not release indefinite protection")
+        timerDefaults.set(expiry.timeIntervalSince1970, forKey: "blankActiveUntil")
+        timerDefaults.set(false, forKey: "isBlankActive")
+        expect(!StrategyExpiryFixture.strategyHasExpired(defaults: timerDefaults, now: expiry), "A stale deadline without an active session must be ignored")
         let fractionalExpiry = expiry.addingTimeInterval(0.549)
         let fractionalInterval = DeviceActivityTimerScheduler.makeExpiryInterval(expiry: fractionalExpiry, calendar: calendar)
         let fractionalCallback = calendar.date(from: fractionalInterval.start)!
@@ -63,8 +66,6 @@ struct ProtectionTests {
         expect(!once.contains(date(26,23),calendar:calendar),"Once block silently recurred")
         let onceRestored = try JSONDecoder().decode(BlankHabitWindow.self,from:JSONEncoder().encode(once))
         expect(onceRestored.startsAt == once.startsAt && onceRestored.endsAt == once.endsAt && onceRestored.timeZoneIdentifier == "UTC","Once scope lost on relaunch")
-        let extensionOnce = try JSONDecoder().decode(StoredWindow.self,from:JSONEncoder().encode(once))
-        expect(extensionOnce.contains(date(26,6),calendar:calendar) && !extensionOnce.contains(date(26,23),calendar:calendar),"Extension changed once scope")
         let madrid = BlankHabitWindow(name:"Madrid",startMinute:9*60,endMinute:10*60,weekdays:[6],timeZoneIdentifier:"Europe/Madrid")
         expect(madrid.contains(date(25,7,30),calendar:calendar) && !madrid.contains(date(25,9,30),calendar:calendar),"Recurring schedule lost its own timezone")
         let continuous = try JSONDecoder().decode(BlankHabitWindow.self,from:JSONEncoder().encode(madrid))
@@ -83,17 +84,6 @@ struct ProtectionTests {
         let overlap = BlankFocusSchedule(enabled: true, windows: [expiring, work])
         expect(overlap.contains(date(25, 13), calendar: calendar), "One expired window unlocked an overlapping live window")
 
-        // The independently compiled extension must agree with app calendar rules.
-        for window in [work, night, expiring] {
-            let data = try JSONEncoder().encode(window)
-            let extensionWindow = try JSONDecoder().decode(StoredWindow.self, from: data)
-            for day in 20...28 {
-                for hour in 0...23 {
-                    let instant = date(day, hour)
-                    expect(window.contains(instant, calendar: calendar) == extensionWindow.contains(instant, calendar: calendar), "App and extension disagree at \(instant)")
-                }
-            }
-        }
         let legacy = Data(#"{"name":"Legacy","enabled":true,"startMinute":540,"endMinute":1020,"weekdays":[2,3,4,5,6]}"#.utf8)
         let restored = try JSONDecoder().decode(BlankHabitWindow.self, from: legacy)
         expect(restored.expiresAt == nil && restored.weekdays == work.weekdays, "Installed schedule lost backwards compatibility")

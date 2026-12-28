@@ -14,21 +14,28 @@ const between = (source, first, last) => {
 const model = read('ios/Blank/Blank/BlankDomainModels.swift');
 const scheduler = read('ios/Blank/Blank/DeviceActivityTimerScheduler.swift');
 const monitor = read('ios/Blank/BlankDeviceActivityMonitor/DeviceActivityMonitorExtension.swift');
+const rebrand = read("ios/Blank/Blank/BlankedProtection.swift");
 const store = read('ios/Blank/Blank/SessionStore.swift');
 const home = read('ios/Blank/Blank/HomeView.swift');
 const control = read('ios/Blank/Blank/AssistantControl.swift');
 
 // Cross-target integration gates complement the executable model regressions.
 assert.doesNotMatch(scheduler, /where window\.runsEveryDay/);
-assert.match(monitor, /ManagedSettingsStore\(named: ManagedSettingsStore\.Name\("BlankRecurringProtection"\)\)/);
-assert.match(monitor, /ManagedSettingsStore\(named: ManagedSettingsStore\.Name\("BlankDailyLimitProtection"\)\)/);
+assert(monitor.includes('"BlankRecurringProtection")).clearAllSettings()'));
+assert(monitor.includes('"BlankDailyLimitProtection")).clearAllSettings()'));
 assert.match(store, /dailyLimitRegistered = DeviceActivityTimerScheduler\.startDailyLimit/);
 assert.match(store, /recurringScheduleRegistered = DeviceActivityTimerScheduler\.syncRecurringSchedule/);
 assert.match(store, /blankActiveUntil == nil \|\| deviceActivityTimerScheduled/);
 const timer = between(scheduler, '    static func start(protectionId:', '    static func stop(protectionId:');
-assert.match(timer, /makeExpiryInterval\(expiry: Date\(\)\.addingTimeInterval/);
+assert(timer.includes("makeExpiryInterval(expiry: expiresAt)"));
 assert.match(timer, /strategyExpiryPrefix/);
-assert.match(monitor, /hasPrefix\(strategyExpiryPrefix\) \{\s+releaseExpiredStrategy\(\)/);
+assert(monitor.includes("guard Self.strategyHasExpired(defaults: defaults) else"));
+assert(monitor.includes("BlankSharedState.sharedProtectionStoreName"));
+assert(rebrand.includes("BlankSharedState.sharedProtectionStoreName"));
+const start = between(rebrand, "    func start(minutes:", "    func endManually()");
+assert(start.includes("guard hasAccess"));
+const registration = start.indexOf("DeviceActivityTimerScheduler.start");
+assert(registration >= 0 && registration < start.indexOf("blocker.updateSelection"), "A timed shield must register its expiry before being applied");
 const capacity = scheduler.indexOf('guard intervals.count + expirations.count + dated.count <= maxScheduleActivities');
 assert(capacity >= 0 && scheduler.indexOf('center.stopMonitoring', capacity) > capacity);
 const polling = between(home, '    private func pollPendingAssistantActionIfNeeded', '    private func clearAssistantNotificationRequest');
@@ -53,9 +60,7 @@ const selection = between(store, '    @Published var selection:', '    @Publishe
 const selectionPolicy = between(store, '    var canEditSelectedDistractions:', '    var isVacationModeActive:');
 const intervals = scheduler.slice(scheduler.indexOf('    private static func recurringIntervals'))
   .replace('private static func recurringIntervals', 'static func recurringIntervals');
-const extensionModel = between(monitor, '    private struct StoredWindow:', '    private static func recurringScheduleIsActive')
-  .replace('private struct StoredWindow', 'struct StoredWindow');
-const timerPredicate = between(monitor, '    private static func strategyHasExpired', '    override func eventDidReachThreshold')
+const timerPredicate = between(monitor, '    private static func strategyHasExpired', '\n}')
   .replace('private static func strategyHasExpired', 'static func strategyHasExpired');
 const fixtures = `
 final class ScheduleEndFixture {
@@ -115,7 +120,7 @@ ${between(home, '    private func assistantActionRequiresScreenTime(', '    priv
 enum BlankSharedState {
     static var sharedActive = false
     enum Keys {
-        static let isBlankActive = "blankIsActive"
+        static let isBlankActive = "isBlankActive"
         static let blankActiveSince = "blankActiveSince"
         static let blankActiveUntil = "blankActiveUntil"
     }
@@ -157,7 +162,7 @@ try {
     + between(model, 'enum BlankEntryMode:', 'enum BlankUsageEventKind:')
     + between(model, 'enum BlankEndedReason:', 'struct BlankSelectionSnapshot:')
     + between(store, 'enum AssistantPendingAction:', 'struct AssistantProtectionExecution:')
-    + between(home, 'struct UnblankHoldCadence {', 'struct AssistantInboxResponse:') + extensionModel + fixtures + read('tools/ios_protection_test.swift'));
+    + between(home, 'struct UnblankHoldCadence {', 'struct AssistantInboxResponse:') + fixtures + read('tools/ios_protection_test.swift'));
   const built = spawnSync('swiftc', ['-swift-version', '5', '-parse-as-library', file, '-o', binary], { encoding: 'utf8' });
   if (built.error) throw new Error(`Protection runtime tests require Swift on macOS: ${built.error.message}`);
   if (built.status !== 0) throw new Error(built.stderr || built.stdout);

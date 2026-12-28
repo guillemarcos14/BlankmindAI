@@ -424,3 +424,66 @@ final class MinimalHomeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Preview account sign-in"].isHittable)
     }
 }
+
+
+final class BlankedRebrandUITests: XCTestCase {
+    func testWelcomeShowsPermissionExplanationBeforeSystemRequest() {
+        let app = launch("welcome")
+        let welcome = app.buttons["blanked-welcome"]
+        XCTAssertTrue(welcome.waitForExistence(timeout: 5))
+        capture("blanked-welcome", app: app)
+
+        welcome.tap()
+        let access = app.buttons["blanked-permission"]
+        XCTAssertTrue(access.waitForExistence(timeout: 5))
+        XCTAssertTrue(access.isHittable)
+        capture("blanked-permission", app: app)
+    }
+
+    func testDurationOptionsAndSessionConfirmation() {
+        let home = launch("home")
+        let start = home.buttons["blanked-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        capture("blanked-home", app: home)
+        start.tap()
+        XCTAssertTrue(home.buttons["blanked-duration-fifteen"].exists)
+        XCTAssertTrue(home.buttons["blanked-duration-sixty"].exists)
+        XCTAssertTrue(home.buttons["blanked-duration-manual"].exists)
+        XCTAssertTrue(home.buttons["blanked-block"].isHittable)
+        capture("blanked-duration", app: home)
+        home.terminate()
+
+        let active = launch("active")
+        XCTAssertTrue(active.buttons["blanked-end"].waitForExistence(timeout: 5))
+        capture("blanked-timed-session", app: active)
+        active.buttons["blanked-end"].tap()
+        XCTAssertTrue(active.buttons["blanked-confirm-end"].waitForExistence(timeout: 5))
+        active.buttons["blanked-continue"].tap()
+        XCTAssertTrue(active.buttons["blanked-end"].waitForExistence(timeout: 5))
+    }
+
+    func testPermissionActionRemainsReachableWithAccessibilityText() {
+        let app = XCUIApplication()
+        app.launchEnvironment["BLANKED_REBRAND_PREVIEW"] = "permission"
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let access = app.buttons["blanked-permission"]
+        XCTAssertTrue(access.waitForExistence(timeout: 5))
+        if !access.isHittable { app.swipeUp() }
+        XCTAssertTrue(access.isHittable)
+    }
+
+    private func launch(_ page: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["BLANKED_REBRAND_PREVIEW"] = page
+        app.launch()
+        return app
+    }
+
+    private func capture(_ name: String, app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

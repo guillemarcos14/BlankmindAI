@@ -123,11 +123,16 @@ enum DeviceActivityTimerScheduler {
 
     static func start(protectionId: UUID, durationMinutes: Int) -> Bool {
         guard durationMinutes > 0 else { return false }
+        return start(protectionId: protectionId, expiresAt: Date().addingTimeInterval(TimeInterval(durationMinutes * 60)))
+    }
+
+    static func start(protectionId: UUID, expiresAt: Date) -> Bool {
+        guard expiresAt > Date() else { return false }
 
         #if canImport(DeviceActivity)
         let center = DeviceActivityCenter()
         let activityName = DeviceActivityName(rawValue: "\(strategyExpiryPrefix):\(protectionId.uuidString)")
-        let timerInterval = makeExpiryInterval(expiry: Date().addingTimeInterval(TimeInterval(durationMinutes * 60)))
+        let timerInterval = makeExpiryInterval(expiry: expiresAt)
         guard timerInterval.start != timerInterval.end else {
             return false
         }
@@ -147,6 +152,14 @@ enum DeviceActivityTimerScheduler {
         }
         #else
         return false
+        #endif
+    }
+
+    static func isMonitoringExpiry(protectionId: UUID) -> Bool {
+        #if canImport(DeviceActivity)
+        DeviceActivityCenter().activities.contains(DeviceActivityName(rawValue: "\(strategyExpiryPrefix):\(protectionId.uuidString)"))
+        #else
+        false
         #endif
     }
 

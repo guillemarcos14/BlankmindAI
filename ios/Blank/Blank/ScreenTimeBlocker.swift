@@ -7,7 +7,11 @@ final class ScreenTimeBlocker: ObservableObject {
     @Published private(set) var authorizationStatus = AuthorizationCenter.shared.authorizationStatus
     @Published var lastErrorMessage: String?
 
-    private let store = ManagedSettingsStore()
+    private let store: ManagedSettingsStore
+
+    init(store: ManagedSettingsStore = ManagedSettingsStore()) {
+        self.store = store
+    }
     private var selection = FamilyActivitySelection()
     private var allowOnlyModeEnabled = false
     private var adultContentBlockingEnabled = false

@@ -20,6 +20,11 @@
 
 
 /* Begin PBXBuildFile section */
+		BD0000010000000000000001 /* BlankedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000010000000000000011 /* BlankedView.swift */; };
+		BD0000010000000000000002 /* BlankedInk.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000010000000000000012 /* BlankedInk.swift */; };
+		BD0000010000000000000003 /* BlankedProtection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000010000000000000013 /* BlankedProtection.swift */; };
+		BD0000010000000000000004 /* GrugArtwork in Resources */ = {isa = PBXBuildFile; fileRef = BD0000010000000000000014 /* GrugArtwork */; };
+		BD0000010000000000000005 /* BlankedShieldIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = BD0000010000000000000015 /* BlankedShieldIcon.png */; };
 		BC0810080000000000000022 /* RestProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0810080000000000000021; };
 		BC0810080000000000000012 /* RestHealthContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0810080000000000000011; };
 		BC0810080000000000000002 /* RestProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0810080000000000000001; };
@@ -108,6 +113,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BD0000010000000000000011 /* BlankedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlankedView.swift; sourceTree = "<group>"; };
+		BD0000010000000000000012 /* BlankedInk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlankedInk.swift; sourceTree = "<group>"; };
+		BD0000010000000000000013 /* BlankedProtection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlankedProtection.swift; sourceTree = "<group>"; };
+		BD0000010000000000000014 /* GrugArtwork */ = {isa = PBXFileReference; lastKnownFileType = folder; path = GrugArtwork; sourceTree = "<group>"; };
+		BD0000010000000000000015 /* BlankedShieldIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = BlankedShieldIcon.png; sourceTree = "<group>"; };
 		BC0810080000000000000021 /* RestProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestProgressView.swift; sourceTree = "<group>"; };
 		BC0810080000000000000011 /* RestHealthContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestHealthContext.swift; sourceTree = "<group>"; };
 		BC0810080000000000000001 /* RestProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestProgress.swift; sourceTree = "<group>"; };
@@ -209,6 +219,10 @@
 			children = (
 				E129DB18F017451EB81BF9F2 /* PrivacyInfo.xcprivacy */,
 				8A0000010000000000000011 /* BlankApp.swift */,
+				BD0000010000000000000011 /* BlankedView.swift */,
+				BD0000010000000000000012 /* BlankedInk.swift */,
+				BD0000010000000000000013 /* BlankedProtection.swift */,
+				BD0000010000000000000014 /* GrugArtwork */,
 				8A0000010000000000000012 /* ContentView.swift */,
 				BA10000000000000000000011 /* BlankBrain.swift */,
 				BA10000000000000000000021 /* AssistantControl.swift */,
@@ -279,6 +293,7 @@
 				8A0000050000000000000011 /* ShieldConfigurationExtension.swift */,
 				8A0000050000000000000012 /* Info.plist */,
 				8A0000050000000000000013 /* BlankShieldConfiguration.entitlements */,
+				BD0000010000000000000015 /* BlankedShieldIcon.png */,
 			);
 			path = BlankShieldConfiguration;
 			sourceTree = "<group>";
@@ -443,6 +458,7 @@
 			files = (
 				05A19C7B2EFC426E8B5DFF06 /* PrivacyInfo.xcprivacy in Resources */,
 				8A000001000000000000000D /* Assets.xcassets in Resources */,
+				BD0000010000000000000004 /* GrugArtwork in Resources */,
 				8A000001000000000000000E /* instrument_serif_regular.ttf in Resources */,
 				8A000001000000000000000F /* inter_variable.ttf in Resources */,
                 AA1000060000000000000003 /* neue-montreal-regular.otf in Resources */,
@@ -462,6 +478,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				63C68C09E7B74B4AA238F332 /* PrivacyInfo.xcprivacy in Resources */,
+				BD0000010000000000000005 /* BlankedShieldIcon.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -481,6 +498,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				8A0000010000000000000001 /* BlankApp.swift in Sources */,
+				BD0000010000000000000001 /* BlankedView.swift in Sources */,
+				BD0000010000000000000002 /* BlankedInk.swift in Sources */,
+				BD0000010000000000000003 /* BlankedProtection.swift in Sources */,
 				8A0000010000000000000002 /* ContentView.swift in Sources */,
 				BA10000000000000000000012 /* BlankBrain.swift in Sources */,
 				BA10000000000000000000022 /* AssistantControl.swift in Sources */,
