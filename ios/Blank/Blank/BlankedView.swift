@@ -2,6 +2,120 @@ import FamilyControls
 import SwiftUI
 import UIKit
 
+private struct BlankedDesktopWelcome: View {
+    let onStart: () -> Void
+
+    private let silver = Color(white: 0.753)
+    private let charcoal = Color(white: 0.18)
+    private let paper = Color(red: 0.99, green: 0.98, blue: 0.95)
+    private let navy = Color(red: 0, green: 0, blue: 0.5)
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                window
+                    .frame(maxWidth: 345)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 44)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background {
+            GeometryReader { proxy in
+                Image("BlankedCoastalWallpaper")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+                    .accessibilityHidden(true)
+            }
+            .background(navy)
+            .ignoresSafeArea()
+        }
+    }
+
+    private var window: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: "pause.fill")
+                    .accessibilityHidden(true)
+                Text("Blanked")
+                Spacer(minLength: 0)
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background {
+                LinearGradient(
+                    colors: [navy, Color(red: 0.086, green: 0.447, blue: 0.663)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: 21, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(navy)
+                    .overlay { Rectangle().strokeBorder(.white.opacity(0.45), lineWidth: 1) }
+                    .accessibilityHidden(true)
+
+                Text("Recupera tu tiempo.")
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+
+                Text("Pon en pausa las apps que te distraen durante el tiempo que tú elijas.")
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Color(white: 0.09))
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(paper)
+
+            Button(action: onStart) {
+                Text("Empezar")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color(white: 0.09))
+                    .padding(.horizontal, 23)
+                    .padding(.vertical, 8)
+                    .frame(minWidth: 112, minHeight: 44)
+                    .background(silver)
+                    .overlay { bevel }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("blanked-welcome")
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(10)
+            .background(alignment: .top) {
+                Rectangle().fill(Color(white: 0.5)).frame(height: 1)
+            }
+        }
+        .padding(3)
+        .background(silver)
+        .overlay { bevel }
+        .shadow(color: .black.opacity(0.38), radius: 12, x: 3, y: 7)
+    }
+
+    private var bevel: some View {
+        Rectangle()
+            .strokeBorder(charcoal, lineWidth: 1)
+            .overlay(alignment: .top) {
+                Rectangle().fill(.white).frame(height: 1).padding(.trailing, 1)
+            }
+            .overlay(alignment: .leading) {
+                Rectangle().fill(.white).frame(width: 1).padding(.bottom, 1)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 @MainActor
 struct BlankedView: View {
     private enum Page: String {
@@ -83,32 +197,19 @@ struct BlankedView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = min(proxy.size.width / 393, 1.15)
-            let height = max(710, proxy.size.height / scale)
-            ScrollView {
-                if typeSize.isAccessibilitySize {
-                    accessibleLayout
-                        .frame(maxWidth: 475)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 30)
-                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                } else {
-                    phoneLayout(height: height)
-                        .frame(width: 393, height: height)
-                        .scaleEffect(scale, anchor: .top)
-                        .frame(width: 393 * scale, height: height * scale, alignment: .topLeading)
-                        .frame(maxWidth: .infinity)
-                }
+        Group {
+            if page == .welcome {
+                BlankedDesktopWelcome { go(.permission) }
+            } else {
+                protectionLayout
             }
-            .scrollIndicators(.hidden)
         }
         .background(theme.background.ignoresSafeArea())
         .ignoresSafeArea(edges: .top)
         .statusBarHidden(!typeSize.isAccessibilitySize)
         .foregroundStyle(theme.ink)
         .tint(theme.ink)
-        .preferredColorScheme(theme.colorScheme)
+        .preferredColorScheme(page == .welcome ? .light : theme.colorScheme)
         .id(page)
         .task {
             guard !hasLaunched else { return }
@@ -130,14 +231,8 @@ struct BlankedView: View {
             if protection.completionPending { go(.completed) }
         }
         .task(id: page) {
-            guard animateEntrance, !reduceMotion, scenePhase == .active else { return }
-            let text: [[String]]
-            switch page {
-            case .welcome: text = welcomeCopy
-            case .permission: text = permissionCopy
-            default: return
-            }
-            await playWritingHaptics(text)
+            guard page == .permission, animateEntrance, !reduceMotion, scenePhase == .active else { return }
+            await playWritingHaptics(permissionCopy)
         }
         .onChange(of: scenePhase) { phase in
             guard phase == .active, hasLaunched, previewPage == nil, page != .requesting else { return }
@@ -159,6 +254,29 @@ struct BlankedView: View {
         }
     }
 
+    private var protectionLayout: some View {
+        GeometryReader { proxy in
+            let scale = min(proxy.size.width / 393, 1.15)
+            let height = max(710, proxy.size.height / scale)
+            ScrollView {
+                if typeSize.isAccessibilitySize {
+                    accessibleLayout
+                        .frame(maxWidth: 475)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 30)
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                } else {
+                    phoneLayout(height: height)
+                        .frame(width: 393, height: height)
+                        .scaleEffect(scale, anchor: .top)
+                        .frame(width: 393 * scale, height: height * scale, alignment: .topLeading)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+
     private var firstPage: Page {
         if protection.isActive { return .active }
         if protection.completionPending { return .completed }
@@ -168,12 +286,6 @@ struct BlankedView: View {
             return protection.introduced ? .home : .updated
         }
         return .welcome
-    }
-
-    private var welcomeCopy: [[String]] {
-        [["el teléfono tira de ti.", "tú quieres hacer otra cosa."],
-         ["blanked pone esas apps", "fuera de alcance un rato."],
-         ["tú recuperas tu tiempo."]]
     }
 
     private var permissionCopy: [[String]] {
@@ -247,7 +359,6 @@ struct BlankedView: View {
 
     private var copyOffset: CGFloat {
         switch page {
-        case .welcome: 0.35
         case .permission, .requesting, .starting, .completed, .ended, .updated: 0.54
         case .home: 0.555
         case .active: 0.615
@@ -318,7 +429,7 @@ struct BlankedView: View {
     @ViewBuilder private var details: some View {
         switch page {
         case .loading: ProgressView().accessibilityLabel("Cargando Blanked")
-        case .welcome: paragraphs(welcomeCopy)
+        case .welcome: EmptyView()
         case .permission: paragraphs(permissionCopy)
         case .requesting: paragraphs([["un momento."], ["esperando permiso", "de tiempo de uso."]])
         case .denied: paragraphs([["falta dar acceso."], ["blanked necesita tiempo", "de uso para bloquear apps."]])
@@ -355,7 +466,7 @@ struct BlankedView: View {
 
     @ViewBuilder private var footer: some View {
         switch page {
-        case .welcome: drawnButton("blanked", id: "blanked-welcome") { go(.permission) }
+        case .welcome: EmptyView()
         case .permission, .revoked: drawnButton("dar acceso", id: "blanked-permission") { requestAccess() }
         case .denied:
             VStack(spacing: 9) {
@@ -553,10 +664,10 @@ struct BlankedView: View {
             } else {
                 ZStack {
                     BlankedInkSymbol(name: "button", width: width, height: height, color: theme.ink,
-                                     delay: page == .welcome ? 0.95 : 0.30, strokeDuration: 0.46,
+                                     delay: 0.30, strokeDuration: 0.46,
                                      stretched: true, thickness: 1.45, animate: animateEntrance)
                     BlankedInkText(lines: [label], size: size, color: theme.ink, alignment: .center,
-                                   delay: page == .welcome ? 1.065 : 0.415, animate: animateEntrance)
+                                   delay: 0.415, animate: animateEntrance)
                 }
                 .frame(width: width, height: height)
                 .contentShape(Rectangle())
