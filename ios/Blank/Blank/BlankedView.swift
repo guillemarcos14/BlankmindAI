@@ -19,7 +19,7 @@ private struct BlankedDesktopWelcome: View {
                     .padding(.vertical, 44)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
         .background {
             GeometryReader { proxy in
