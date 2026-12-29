@@ -1,0 +1,86 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        A10000000000000000000001 = {isa = PBXBuildFile; fileRef = A10000000000000000000002; };
+        A10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlankedDesktopApp.swift; sourceTree = "<group>"; };
+        A10000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        A10000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = BlankedDesktop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        A10000000000000000000005 = {
+            isa = PBXGroup;
+            children = (A10000000000000000000002, A10000000000000000000003, A10000000000000000000006);
+            sourceTree = "<group>";
+        };
+        A10000000000000000000006 = {
+            isa = PBXGroup;
+            children = (A10000000000000000000004);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000007 = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000001);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        A10000000000000000000008 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A1000000000000000000000C;
+            buildPhases = (A10000000000000000000007);
+            buildRules = ();
+            dependencies = ();
+            name = BlankedDesktop;
+            productName = BlankedDesktop;
+            productReference = A10000000000000000000004;
+            productType = "com.apple.product-type.application";
+        };
+        A10000000000000000000009 = {
+            isa = PBXProject;
+            buildConfigurationList = A1000000000000000000000A;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = es;
+            knownRegions = (es, en, Base);
+            mainGroup = A10000000000000000000005;
+            productRefGroup = A10000000000000000000006;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (A10000000000000000000008);
+        };
+        A1000000000000000000000A = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A1000000000000000000000B);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+        A1000000000000000000000B = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                SWIFT_VERSION = 5.0;
+            };
+            name = Debug;
+        };
+        A1000000000000000000000C = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A1000000000000000000000D);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+        A1000000000000000000000D = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                INFOPLIST_FILE = Info.plist;
+                PRODUCT_BUNDLE_IDENTIFIER = com.guillemarcos.blanked.desktop-preview;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTED_PLATFORMS = iphonesimulator;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
+    };
+    rootObject = A10000000000000000000009;
+}

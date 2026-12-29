@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102 48" shape-rendering="crispEdges">
+  <!-- The basketball overlaps the front of the CRT computer. -->
+  <g transform="translate(12 0)">
+  <path fill="#45454f" d="M8 2h44v2h4v30h-4v4H36v2h24v6H2v-6h20v-2H8v-4H4V6h4z"/>
+  <path fill="#dedbc8" d="M8 4h44v30H8zM24 34h10v8H24zM4 42h52v2H4z"/>
+  <path fill="#fffbea" d="M8 4h44v2H10v28H8zM4 40h54v2H4z"/>
+  <path fill="#96988e" d="M50 6h2v28H10v-2h40zM32 36h2v4h-2zM4 44h52v2H4z"/>
+  <path fill="#696c70" d="M12 8h36v22H12z"/>
+  <path fill="#101c45" d="M14 10h32v18H14z"/>
+  <path fill="#214b73" d="M16 12h28v12H16z"/>
+  <path fill="#9de3cc" d="M22 14h4v2h-4zm-4 2h4v4h-4zm4 4h4v2h-4zm10-6h4v2h-4zm4 2h4v4h-4zm-4 4h4v2h-4z"/>
+  <path fill="#edf0df" d="M38 30h4v2h-4z"/>
+  <path fill="#60646a" d="M8 42h4v2H8zm6 0h4v2h-4zm6 0h4v2h-4zm6 0h16v2H26zm18 0h4v2h-4z"/>
+  </g>
+  <g transform="translate(-12 0)">
+  <path fill="#482b23" d="M72 10h14v2h6v4h4v6h2v14h-2v6h-4v4h-6v2H72v-2h-6v-4h-4v-6h-2V22h2v-6h4v-4h6z"/>
+  <path fill="#e57825" d="M72 12h14v2h6v4h2v6h2v10h-2v6h-4v4h-6v2H74v-2h-6v-4h-4v-6h-2V24h2v-6h4v-4h4z"/>
+  <path fill="#ffb64c" d="M72 12h12v2H72zm-6 4h6v2h-6zm-2 6h2v10h-2zM68 18h4v4h-4z"/>
+  <path fill="#b95022" d="M92 26h4v8h-2v6h-4v4h-6v2H74v-2h10v-2h4v-4h2v-6h2z"/>
+  <path fill="#613625" d="M78 12h2v34h-2zM62 28h34v2H62zM68 16h2v6h2v14h-2v6h-2v-6h2V22h-2zm20 0h2v6h-2v14h2v6h-2v-6h-2V22h2z"/>
+  </g>
+</svg>
