@@ -35,8 +35,8 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
 
 @media (max-width: 809px) {
   :root {
-    --blanked-desktop-icon-top: max(64px, calc(var(--blanked-safe-top) + 32px));
-    --blanked-desktop-icons-max-height: calc(100dvh - var(--blanked-desktop-icon-top) - var(--blanked-safe-bottom) - var(--blanked-taskbar-height) - 8px);
+    --blanked-desktop-icon-top: max(96px, calc(var(--blanked-safe-top) + 64px));
+    --blanked-desktop-icons-max-height: calc(100dvh - var(--blanked-desktop-icon-top) - var(--blanked-safe-bottom) - var(--blanked-taskbar-height) - 4px);
   }
   [data-framer-root]:has(img[src*="/personal/desktop-coastal-wide.png"]) {
     width: 100% !important;
@@ -46,6 +46,12 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
     padding-top: var(--blanked-desktop-icon-top) !important;
     padding-bottom: calc(80px + var(--blanked-safe-bottom)) !important;
   }
+  [data-framer-name="Left Screen Area"] > [data-framer-name="Icons"] {
+    /* Four 78px shortcuts with up to 32px between them. */
+    height: min(408px, var(--blanked-desktop-icons-max-height)) !important;
+    justify-content: space-between !important;
+    gap: 0 !important;
+  }
   [data-framer-name="Right Screen Area"] > [data-framer-name="Bin Icon Area"] {
     max-height: var(--blanked-desktop-icons-max-height);
   }
@@ -53,10 +59,10 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
     box-sizing: border-box;
     width: 100% !important;
     min-height: calc(var(--blanked-taskbar-height) + var(--blanked-safe-bottom));
-    justify-content: center !important;
-    gap: clamp(8px, 3vw, 16px) !important;
-    padding-left: calc(var(--blanked-safe-left) + 12px) !important;
-    padding-right: calc(var(--blanked-safe-right) + 12px) !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    padding-left: max(10px, calc(var(--blanked-safe-left) + 4px)) !important;
+    padding-right: max(10px, calc(var(--blanked-safe-right) + 4px)) !important;
     padding-bottom: var(--blanked-safe-bottom) !important;
   }
   [data-framer-name="Content (Edit the height to see more content)"] > [data-framer-name="Window"] {
