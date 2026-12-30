@@ -18,6 +18,8 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
   --blanked-startup-yellow: #ffff54;
   --blanked-safe-top: env(safe-area-inset-top, 0px);
   --blanked-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --blanked-safe-left: env(safe-area-inset-left, 0px);
+  --blanked-safe-right: env(safe-area-inset-right, 0px);
   --blanked-taskbar-height: 54px;
   --blanked-work-area-height: calc(100dvh - var(--blanked-safe-top) - var(--blanked-safe-bottom) - var(--blanked-taskbar-height));
 }
@@ -32,17 +34,29 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
 }
 
 @media (max-width: 809px) {
+  :root {
+    --blanked-desktop-icon-top: max(64px, calc(var(--blanked-safe-top) + 32px));
+    --blanked-desktop-icons-max-height: calc(100dvh - var(--blanked-desktop-icon-top) - var(--blanked-safe-bottom) - var(--blanked-taskbar-height) - 8px);
+  }
   [data-framer-root]:has(img[src*="/personal/desktop-coastal-wide.png"]) {
     width: 100% !important;
   }
   [data-framer-name="Left Screen Area"],
   [data-framer-name="Right Screen Area"] {
-    padding-top: max(40px, calc(var(--blanked-safe-top) + 8px)) !important;
+    padding-top: var(--blanked-desktop-icon-top) !important;
     padding-bottom: calc(80px + var(--blanked-safe-bottom)) !important;
+  }
+  [data-framer-name="Right Screen Area"] > [data-framer-name="Bin Icon Area"] {
+    max-height: var(--blanked-desktop-icons-max-height);
   }
   [data-framer-name="Phone"]:has(> [data-framer-name="Nav Links"]) {
     box-sizing: border-box;
+    width: 100% !important;
     min-height: calc(var(--blanked-taskbar-height) + var(--blanked-safe-bottom));
+    justify-content: center !important;
+    gap: clamp(8px, 3vw, 16px) !important;
+    padding-left: calc(var(--blanked-safe-left) + 12px) !important;
+    padding-right: calc(var(--blanked-safe-right) + 12px) !important;
     padding-bottom: var(--blanked-safe-bottom) !important;
   }
   [data-framer-name="Content (Edit the height to see more content)"] > [data-framer-name="Window"] {
