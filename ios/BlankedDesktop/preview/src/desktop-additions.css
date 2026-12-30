@@ -172,6 +172,5 @@ img.blanked-icon {
 
 @media (max-width: 809px) {
   .is-about [data-framer-name="Window Settings"] { height: 23px !important; padding: 4px !important; gap: 16px !important; flex: none !important; }
-  .is-about [data-framer-name="Window"] { min-height: calc(100dvh - 52px) !important; }
   .is-about [data-framer-name="Content Area (Edit the content inside this container)"] { flex: 1 0 auto !important; }
 }

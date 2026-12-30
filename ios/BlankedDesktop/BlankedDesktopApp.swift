@@ -6,6 +6,7 @@ struct BlankedDesktopApp: App {
     var body: some Scene {
         WindowGroup {
             DesktopView()
+                .ignoresSafeArea(.container)
         }
     }
 }
@@ -19,8 +20,13 @@ private struct DesktopView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         let browser = WKWebView(frame: .zero, configuration: configuration)
+        browser.isOpaque = false
+        browser.backgroundColor = .black
+        browser.underPageBackgroundColor = .black
+        browser.scrollView.contentInsetAdjustmentBehavior = .never
         browser.navigationDelegate = context.coordinator
         browser.uiDelegate = context.coordinator
         browser.load(URLRequest(url: Self.desktopURL))
@@ -67,9 +73,12 @@ private struct DesktopView: UIViewRepresentable {
             guard (error as NSError).code != NSURLErrorCancelled else { return }
             webView.loadHTMLString("""
             <!doctype html>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
             <style>
-            body { font: 1rem system-ui; margin: 2rem; }
+            html { color-scheme: dark; }
+            body { font: 1rem system-ui; margin: 0;
+                   padding: calc(env(safe-area-inset-top) + 2rem) 2rem
+                            calc(env(safe-area-inset-bottom) + 2rem); }
             a { display: inline-block; padding: 12px 0; }
             </style>
             <h1>Blanked</h1>

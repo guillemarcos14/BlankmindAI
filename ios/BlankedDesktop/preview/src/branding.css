@@ -14,7 +14,48 @@ div[class$="-container"]:has(> a[href*="nick404.com/templates/"]) {
   justify-content: flex-start !important;
   background-color: #000 !important;
 }
-:root { --blanked-startup-yellow: #ffff54; }
+:root {
+  --blanked-startup-yellow: #ffff54;
+  --blanked-safe-top: env(safe-area-inset-top, 0px);
+  --blanked-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --blanked-taskbar-height: 54px;
+  --blanked-work-area-height: calc(100dvh - var(--blanked-safe-top) - var(--blanked-safe-bottom) - var(--blanked-taskbar-height));
+}
+
+[data-framer-root]:has(img[src*="/personal/desktop-coastal-wide.png"]) {
+  min-height: 100dvh !important;
+}
+
+[data-framer-background-image-wrapper]:has(> img[src*="/personal/desktop-coastal-wide.png"]) {
+  position: fixed !important;
+  inset: 0 !important;
+}
+
+@media (max-width: 809px) {
+  [data-framer-root]:has(img[src*="/personal/desktop-coastal-wide.png"]) {
+    width: 100% !important;
+  }
+  [data-framer-name="Left Screen Area"],
+  [data-framer-name="Right Screen Area"] {
+    padding-top: max(40px, calc(var(--blanked-safe-top) + 8px)) !important;
+    padding-bottom: calc(80px + var(--blanked-safe-bottom)) !important;
+  }
+  [data-framer-name="Phone"]:has(> [data-framer-name="Nav Links"]) {
+    box-sizing: border-box;
+    min-height: calc(var(--blanked-taskbar-height) + var(--blanked-safe-bottom));
+    padding-bottom: var(--blanked-safe-bottom) !important;
+  }
+  [data-framer-name="Content (Edit the height to see more content)"] > [data-framer-name="Window"] {
+    top: calc(var(--blanked-safe-top) + var(--blanked-work-area-height) / 2) !important;
+    max-height: calc(var(--blanked-work-area-height) - 16px) !important;
+  }
+  .blanked-window {
+    max-height: calc(100dvh - var(--blanked-safe-top) - var(--blanked-safe-bottom) - 16px);
+  }
+  .is-about [data-framer-name="Window"] {
+    min-height: calc(var(--blanked-work-area-height) - 16px) !important;
+  }
+}
 
 .framer-JFGbY [data-framer-name="Content"] {
   --blanked-error-inset: 100px;
@@ -108,12 +149,12 @@ html:has([data-framer-name="Password Screen"]:not([data-blanked-entry-ready]))::
   .blanked-open-pressed h2 { translate: none; }
 }
 
-/* Paint opens maximized within the browser viewport. */
+/* Keep Paint maximized above the taskbar. */
 [data-framer-name="Window"]:has(iframe:is([src="https://jspaint.app/"], [src="/jspaint/"])) {
   position: fixed !important;
-  inset: 0 !important;
+  inset: var(--blanked-safe-top) 0 calc(var(--blanked-safe-bottom) + var(--blanked-taskbar-height)) !important;
   width: 100% !important;
-  height: 100dvh !important;
+  height: auto !important;
   max-width: none !important;
   max-height: none !important;
   transform: none !important;
@@ -124,9 +165,15 @@ html:has([data-framer-name="Password Screen"]:not([data-blanked-entry-ready]))::
 /* Center Music and let the current track set its height. */
 [data-framer-name="Window"]:has(> main [data-framer-name^="Song "]) {
   position: fixed !important;
-  top: 50% !important;
+  top: calc(var(--blanked-safe-top) + var(--blanked-work-area-height) / 2) !important;
   left: 50% !important;
   translate: -50% -50% !important;
+}
+.blanked-music-status {
+  margin: 0;
+  padding: 8px;
+  color: #141414;
+  font: 16px/1.2 "W95FA Regular", Tahoma, sans-serif;
 }
 [data-framer-name="Window"] > main:has([data-framer-name^="Song "]) {
   flex: 0 1 auto !important;
@@ -135,6 +182,12 @@ html:has([data-framer-name="Password Screen"]:not([data-blanked-entry-ready]))::
 [data-framer-name="Window"] > main [data-framer-name^="Song "] {
   height: auto !important;
   padding-bottom: 14px !important;
+}
+@media (max-width: 809px) {
+  [data-framer-name^="Song "] > [data-framer-name="Image Box"] {
+    width: clamp(72px, calc(var(--blanked-work-area-height) - 300px), 100%) !important;
+    height: auto !important;
+  }
 }
 [data-framer-name="Window"]:has(> main [data-framer-name^="Song "])
   > [data-framer-name="Status Bar"] [data-framer-name="Bar with Text"] p {

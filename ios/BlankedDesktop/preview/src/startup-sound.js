@@ -4,16 +4,8 @@
 
   const passwordScreen = () => location.pathname === '/' &&
     document.querySelector('[data-framer-name="Password Screen"]');
-  const startup = {
-    path: 'TNuCtwiWG8HneplwZMJsoi4I0N0', prepare: prepareStartup,
-    active: () => Boolean(passwordScreen() && document.querySelector('[data-blanked-entry-ready]')),
-  };
-  const sounds = [
-    startup,
-    { path: 'uAScMrddW5pnUx2eWO2PWeeTipw', volume: 0.2, active: () => /^\/404\/?$/.test(location.pathname) },
-  ];
+  const startup = {};
   let context;
-  let startupDeadline = 0;
   let startupDismissed = false;
   let keyboardClick;
 
@@ -62,35 +54,28 @@
   }
 
   function update() {
-    for (const sound of sounds) {
-      if (!sound.active()) {
-        sound.played = false;
-        if (sound === startup) {
-          startupDeadline = 0;
-          startupDismissed = false;
-          stopStartup();
-        }
-        continue;
-      }
-      if (sound === startup) {
-        startupDeadline ||= performance.now() + 500;
-        if (startupDismissed || performance.now() > startupDeadline) continue;
-      }
-      if (sound.played || !sound.buffer || context?.state !== 'running') continue;
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      gain.gain.value = sound.volume;
-      source.buffer = sound.buffer;
-      source.connect(gain).connect(context.destination);
-      source.onended = () => {
-        if (sound.source === source) sound.source = undefined;
-        source.disconnect();
-        gain.disconnect();
-      };
-      source.start(0, sound.offset ?? 0);
-      sound.source = source;
-      sound.played = true;
+    const screen = passwordScreen();
+    if (!screen) {
+      startup.played = false;
+      startupDismissed = false;
+      stopStartup();
+      return;
     }
+    if (!screen.hasAttribute('data-blanked-entry-ready') || startupDismissed ||
+        startup.played || !startup.buffer || context.state !== 'running') return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    gain.gain.value = startup.volume;
+    source.buffer = startup.buffer;
+    source.connect(gain).connect(context.destination);
+    source.onended = () => {
+      if (startup.source === source) startup.source = undefined;
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(0, startup.offset);
+    startup.source = source;
+    startup.played = true;
   }
 
   function stopStartup() {
@@ -100,51 +85,42 @@
     source.stop();
   }
 
-  function prepareAudio() {
-    if (!context) {
-      context = new AudioContext();
-      context.addEventListener('statechange', update);
-      for (const sound of sounds) {
-        sound.bytes
-          .then(bytes => bytes ? context.decodeAudioData(bytes) : null)
-          .then(buffer => {
-            if (!buffer) return;
-            sound.prepare?.(sound, buffer);
-            sound.buffer = buffer;
-            update();
-          })
-          .catch(() => {});
-      }
-    }
-  }
-
   function arm(event) {
-    if (!event.isTrusted) return;
-    if (passwordScreen()) {
-      if (event.target.closest?.('[data-framer-name="Password Screen Items"] a') ||
-          (event.type === 'keydown' && event.key === 'Enter')) {
-        startupDismissed = true;
-        stopStartup();
-      }
-      return;
+    if (!event.isTrusted || location.pathname !== '/') return;
+    loadStartup();
+    if (passwordScreen() && (event.target.closest?.('[data-framer-name="Password Screen Items"] a') ||
+        (event.type === 'keydown' && event.key === 'Enter'))) {
+      startupDismissed = true;
+      stopStartup();
     }
-    prepareAudio();
     if (context.state !== 'running') context.resume().then(update).catch(() => {});
   }
 
-  for (const sound of sounds) {
-    sound.bytes = fetch('/assets/framerusercontent.com/assets/' + sound.path + '.mp3')
+  function loadStartup() {
+    if (location.pathname !== '/' || context) return;
+    context = new AudioContext();
+    context.addEventListener('statechange', update);
+    fetch('/assets/framerusercontent.com/assets/TNuCtwiWG8HneplwZMJsoi4I0N0.mp3')
       .then(response => response.ok ? response.arrayBuffer() : null)
-      .catch(() => null);
+      .then(bytes => bytes ? context.decodeAudioData(bytes) : null)
+      .then(buffer => {
+        if (!buffer) return;
+        prepareStartup(startup, buffer);
+        startup.buffer = buffer;
+        update();
+      })
+      .catch(() => {});
   }
 
-  // Decode before the BIOS transition so the password screen can play immediately.
-  prepareAudio();
+  loadStartup();
   new MutationObserver(update).observe(document.documentElement, {
     childList: true, subtree: true, attributes: true,
     attributeFilter: ['data-framer-name', 'data-blanked-entry-ready'],
   });
-  document.addEventListener('framer:pageview', update);
+  document.addEventListener('framer:pageview', () => {
+    loadStartup();
+    update();
+  });
   document.addEventListener('blanked:password-key', playKeyboardClick);
   // A tap grants activation on release. The BIOS transition can finish later.
   document.addEventListener('pointerup', arm, true);
